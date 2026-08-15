@@ -68,6 +68,7 @@ export default function App() {
   const [columns, setColumns] = useState(3);
   const [rows, setRows] = useState(3);
   const [borderStyle, setBorderStyle] = useState<'solid' | 'dashed'>('solid');
+  const [includeFullZero, setIncludeFullZero] = useState(false);
   
   const printRef = useRef<HTMLDivElement>(null);
 
@@ -280,9 +281,28 @@ export default function App() {
                 />
               </div>
             </div>
+            
+            <div className="mt-3 pt-3 border-t border-neutral-100">
+              <label className="flex items-start gap-2.5 p-2.5 border border-neutral-200 rounded-lg bg-neutral-50 cursor-pointer hover:bg-neutral-100 transition-colors">
+                <div className="flex items-center h-5">
+                  <input
+                    type="checkbox"
+                    checked={includeFullZero}
+                    onChange={(e) => setIncludeFullZero(e.target.checked)}
+                    className="w-4 h-4 text-black border-neutral-300 rounded focus:ring-black cursor-pointer"
+                  />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-xs font-bold text-neutral-800">Tambahkan Halaman Cover "000"</span>
+                  <span className="text-[10px] text-neutral-500 mt-0.5 leading-tight">
+                    Sisipkan 1 halaman khusus (ukuran penuh) dengan nomor "000" di awal cetakan.
+                  </span>
+                </div>
+              </label>
+            </div>
 
             <p className="text-[11px] text-neutral-500">
-              Total: <strong className="text-neutral-700">{numbers.length} kartu</strong> ({pages.length} lembar {selectedPaper.name})
+              Total: <strong className="text-neutral-700">{numbers.length + (includeFullZero ? 1 : 0)} kartu</strong> ({pages.length + (includeFullZero ? 1 : 0)} lembar {selectedPaper.name})
             </p>
           </section>
 
@@ -429,7 +449,7 @@ export default function App() {
             
             <div className="flex items-center gap-2">
               <span className="px-3 py-1.5 bg-neutral-900 text-white text-xs font-medium rounded-lg shadow-xs">
-                {pages.length} Halaman Siap Cetak
+                {pages.length + (includeFullZero ? 1 : 0)} Halaman Siap Cetak
               </span>
             </div>
           </div>
@@ -453,6 +473,41 @@ export default function App() {
                 }
               `}
             </style>
+            
+            {/* Optional Full Zero Page */}
+            {includeFullZero && (
+              <div 
+                className="bg-white shadow-md mx-auto mb-8 print:mb-0 p-[8mm] flex flex-col print:m-0 print:shadow-none print:w-full print:h-[98vh] print:max-w-full print:p-[5mm] transition-all"
+                style={{ 
+                  width: previewWidth,
+                  minHeight: previewHeight,
+                  height: previewHeight,
+                  pageBreakAfter: pages.length > 0 ? 'always' : 'auto', 
+                  pageBreakInside: 'avoid' 
+                }}
+              >
+                <div className="h-full">
+                  <div className={`h-full border-[2.5px] ${borderStyle === 'dashed' ? 'border-dashed' : 'border-solid'} border-black flex flex-col bg-white overflow-hidden ${fontFamily}`}>
+                    <div className="border-b-[2.5px] border-black text-center py-6 px-4 bg-white shrink-0">
+                      <div className="font-bold text-4xl sm:text-5xl md:text-6xl leading-tight uppercase tracking-tight text-black">{title1}</div>
+                      <div className="font-medium text-2xl sm:text-3xl md:text-4xl leading-tight text-black mt-3">{title2}</div>
+                    </div>
+                    <div className={`flex-1 flex items-center justify-center p-${padding} bg-white`}>
+                      <span 
+                        className="font-bold text-black tracking-tighter select-none" 
+                        style={{ 
+                          fontSize: `${cardNumberScale * 2.5}rem`, 
+                          lineHeight: 1 
+                        }}
+                      >
+                        000
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {pages.map((pageNumbers, pageIndex) => (
               <div 
                 key={pageIndex} 
