@@ -68,7 +68,8 @@ export default function App() {
   const [columns, setColumns] = useState(3);
   const [rows, setRows] = useState(3);
   const [borderStyle, setBorderStyle] = useState<'solid' | 'dashed'>('solid');
-  const [includeFullZero, setIncludeFullZero] = useState(false);
+  const [printMode, setPrintMode] = useState<'grid' | 'cover' | 'both'>('grid');
+  const [coverNumber, setCoverNumber] = useState('000');
   
   const printRef = useRef<HTMLDivElement>(null);
 
@@ -282,27 +283,34 @@ export default function App() {
               </div>
             </div>
             
-            <div className="mt-3 pt-3 border-t border-neutral-100">
-              <label className="flex items-start gap-2.5 p-2.5 border border-neutral-200 rounded-lg bg-neutral-50 cursor-pointer hover:bg-neutral-100 transition-colors">
-                <div className="flex items-center h-5">
+            <div className="mt-4 pt-4 border-t border-neutral-100">
+              <label className="block text-[11px] font-bold text-neutral-800 mb-2 uppercase tracking-wider">Mode Cetak (Print Mode)</label>
+              <select
+                value={printMode}
+                onChange={(e) => setPrintMode(e.target.value as any)}
+                className="w-full px-3 py-2 text-sm bg-neutral-50 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-black mb-3"
+              >
+                <option value="grid">Cetak Grid Nomor (Normal)</option>
+                <option value="both">Cetak Cover & Grid Nomor</option>
+                <option value="cover">Cetak Halaman Cover Saja</option>
+              </select>
+
+              {printMode !== 'grid' && (
+                <div>
+                  <label className="block text-[11px] font-medium text-neutral-600 mb-1">Angka/Teks Halaman Cover</label>
                   <input
-                    type="checkbox"
-                    checked={includeFullZero}
-                    onChange={(e) => setIncludeFullZero(e.target.checked)}
-                    className="w-4 h-4 text-black border-neutral-300 rounded focus:ring-black cursor-pointer"
+                    type="text"
+                    value={coverNumber}
+                    onChange={(e) => setCoverNumber(e.target.value)}
+                    placeholder="Contoh: 000, VIP, A1"
+                    className="w-full px-3 py-2 text-sm bg-neutral-50 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
                   />
                 </div>
-                <div className="flex flex-col">
-                  <span className="text-xs font-bold text-neutral-800">Tambahkan Halaman Cover "000"</span>
-                  <span className="text-[10px] text-neutral-500 mt-0.5 leading-tight">
-                    Sisipkan 1 halaman khusus (ukuran penuh) dengan nomor "000" di awal cetakan.
-                  </span>
-                </div>
-              </label>
+              )}
             </div>
 
             <p className="text-[11px] text-neutral-500">
-              Total: <strong className="text-neutral-700">{numbers.length + (includeFullZero ? 1 : 0)} kartu</strong> ({pages.length + (includeFullZero ? 1 : 0)} lembar {selectedPaper.name})
+              Total: <strong className="text-neutral-700">{printMode !== 'cover' ? numbers.length : 0} kartu</strong> ({(printMode !== 'cover' ? pages.length : 0) + (printMode !== 'grid' ? 1 : 0)} lembar {selectedPaper.name})
             </p>
           </section>
 
@@ -449,7 +457,7 @@ export default function App() {
             
             <div className="flex items-center gap-2">
               <span className="px-3 py-1.5 bg-neutral-900 text-white text-xs font-medium rounded-lg shadow-xs">
-                {pages.length + (includeFullZero ? 1 : 0)} Halaman Siap Cetak
+                {(printMode !== 'cover' ? pages.length : 0) + (printMode !== 'grid' ? 1 : 0)} Halaman Siap Cetak
               </span>
             </div>
           </div>
@@ -474,15 +482,15 @@ export default function App() {
               `}
             </style>
             
-            {/* Optional Full Zero Page */}
-            {includeFullZero && (
+            {/* Optional Full Cover Page */}
+            {printMode !== 'grid' && (
               <div 
                 className="bg-white shadow-md mx-auto mb-8 print:mb-0 p-[8mm] flex flex-col print:m-0 print:shadow-none print:w-full print:h-[98vh] print:max-w-full print:p-[5mm] transition-all"
                 style={{ 
                   width: previewWidth,
                   minHeight: previewHeight,
                   height: previewHeight,
-                  pageBreakAfter: pages.length > 0 ? 'always' : 'auto', 
+                  pageBreakAfter: (printMode === 'both' && pages.length > 0) ? 'always' : 'auto', 
                   pageBreakInside: 'avoid' 
                 }}
               >
@@ -494,13 +502,13 @@ export default function App() {
                     </div>
                     <div className={`flex-1 flex items-center justify-center p-${padding} bg-white`}>
                       <span 
-                        className="font-bold text-black tracking-tighter select-none" 
+                        className="font-bold text-black tracking-tighter select-none text-center" 
                         style={{ 
                           fontSize: `${cardNumberScale * 2.5}rem`, 
                           lineHeight: 1 
                         }}
                       >
-                        000
+                        {coverNumber}
                       </span>
                     </div>
                   </div>
@@ -508,7 +516,7 @@ export default function App() {
               </div>
             )}
 
-            {pages.map((pageNumbers, pageIndex) => (
+            {printMode !== 'cover' && pages.map((pageNumbers, pageIndex) => (
               <div 
                 key={pageIndex} 
                 className="bg-white shadow-md mx-auto mb-8 print:mb-0 p-[8mm] flex flex-col print:m-0 print:shadow-none print:w-full print:h-[98vh] print:max-w-full print:p-[5mm] transition-all"
