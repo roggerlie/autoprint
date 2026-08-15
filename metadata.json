@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "SeatPrint Pro",
+  "description": "Aplikasi cetak nomor urut kursi dan meja siap cetak PDF dengan kustomisasi ukuran kertas A4/Letter/Legal, orientasi, grid, font, dan margin presisi.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
