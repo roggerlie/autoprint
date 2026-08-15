@@ -246,13 +246,18 @@ export default function App() {
           </div>
 
           {/* Render Pages */}
-          <div ref={printRef} className="print-container">
+          <div ref={printRef} className="print-container print:w-full print:m-0 print:p-0">
             <style>
               {`
                 @media print {
                   @page {
                     size: A4 ${orientation};
                     margin: 0;
+                  }
+                  body, html, #root {
+                    margin: 0 !important;
+                    padding: 0 !important;
+                    background: white !important;
                   }
                 }
               `}
@@ -261,13 +266,12 @@ export default function App() {
               <div 
                 key={pageIndex} 
                 className={`
-                  bg-white shadow-md mx-auto mb-8 print:mb-0 print:shadow-none
+                  bg-white shadow-md mx-auto mb-8 
                   ${orientation === 'portrait' ? 'w-[210mm] h-[297mm]' : 'w-[297mm] h-[210mm]'}
-                  p-[10mm] /* Margin for cutting/printer bleed */
-                  flex flex-col
-                  print:p-[5mm] /* Adjust for physical print */
+                  p-[10mm] flex flex-col
+                  print:m-0 print:shadow-none print:w-full print:h-[98vh] print:max-w-full print:p-[5mm]
                 `}
-                style={{ pageBreakAfter: pageIndex < pages.length - 1 ? 'always' : 'auto' }}
+                style={{ pageBreakAfter: pageIndex < pages.length - 1 ? 'always' : 'auto', pageBreakInside: 'avoid' }}
               >
                 {/* Dynamic Grid for Cards */}
                 <div 
